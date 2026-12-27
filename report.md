@@ -2,11 +2,10 @@
 # Параллельное умножение матрицы на вектор с использованием MPI в Python
 
 ## Сведения о студенте
-**Дата:** [2004-10-28]
-**Семестр:** 9
+**Семестр:** 
 **Группа:** ПИН-м-о-26-1
 **Дисциплина:** Параллельные вычисления
-**Студент:** Горчаков Роман Владимирович
+**Студент:** Хетагуров Тамерлан Аланович
 
 ## Цель работы
 Освоить базовые принципы программирования в модели передачи сообщений (Message Passing) с использованием библиотеки mpi4py для Python.
@@ -33,66 +32,63 @@
 ```python
 #!/usr/bin/env python3
 import numpy as np
-import time
 
-def read_params(filename="data/in.dat"):
-    """Чтение размеров матрицы из файла"""
-    f1 = open('data/in.dat', 'r')
-    N = int(f1.readline())
-    M = int(f1.readline())
-    f1.close()
-    
-    return N, M
 
-def read_matrix(filename="data/AData.dat", M=None, N=None):
-    """Чтение матрицы из файла"""
-    A = np.empty((M, N))
-    x = np.empty(N)
-    b = np.empty(M)
-    
-    f2 = open('data/AData.dat', 'r')
-    for j in range(M):
-        for i in range(N):
-            A[j, i] = float(f2.readline())
-    f2.close()
-    
+def read_params(filepath="data/in.dat"):
+    """Чтение N и M из файла."""
+    with open(filepath, "r") as f:
+        lines = [line.strip() for line in f if line.strip()]
+    N = int(lines[0])
+    M = int(lines[1])
+    return M, N
+
+
+def read_matrix(filepath="data/AData.dat", M=None, N=None):
+    """Чтение матрицы A размерности M x N."""
+    with open(filepath, "r") as f:
+        values = [float(line.strip()) for line in f if line.strip()]
+    A = np.array(values, dtype=np.float64).reshape(M, N)
     return A
 
-def read_vector(filename="data/xData.dat"):
-    """Чтение вектора из файла"""
-    f3 = open('data/xData.dat', 'r')
-    x = np.array([float(line) for line in f3 if line.strip()])
-    f3.close()
-    
+
+def read_vector(filepath="data/xData.dat", N=None):
+    """Чтение вектора x длины N."""
+    with open(filepath, "r") as f:
+        values = [float(line.strip()) for line in f if line.strip()]
+    x = np.array(values, dtype=np.float64)
     return x
 
+
+def write_result(b, filepath="Results_sequential.dat"):
+    """Запись результата умножения."""
+    with open(filepath, "w") as f:
+        for v in b:
+            f.write(f"{v}\n")
+
+
 def sequential_mat_vec_mult(A, x):
-    """Последовательное умножение матрицы на вектор"""
+    """Последовательное умножение матрицы на вектор."""
     M, N = A.shape
-    b = np.empty(M)
+    b = np.zeros(M, dtype=np.float64)
     for j in range(M):
-        b[j] = 0
+        s = 0.0
         for i in range(N):
-            b[j] += A[j, i] * x[i]
-            
+            s += A[j, i] * x[i]
+        b[j] = s
     return b
 
+
 def main():
-    """Основная функция"""
-    N, M = read_params(filename="data/in.dat")
-    A = read_matrix(filename="data/AData.dat", M=M, N=N)
-    x = read_vector(filename="data/xData.dat")
-    
-    start_time = time.time()
+    M, N = read_params("data/in.dat")
+    A = read_matrix("data/AData.dat", M, N)
+    x = read_vector("data/xData.dat", N)
+
     b = sequential_mat_vec_mult(A, x)
-    elapsed_time = time.time() - start_time
-    
-    print(f"Execution time: {elapsed_time:.4f} seconds")
-    
-    f4 = open('Results_sequential.dat', 'w')
-    for j in range(M):
-        print(b[j], file=f4)
-    f4.close()
+    write_result(b, "Results_sequential.dat")
+
+    print("Последовательная версия: результат сохранен в Results_sequential.dat")
+    print(f"Размер матрицы: {M}x{N}")
+
 
 if __name__ == "__main__":
     main()
@@ -105,13 +101,20 @@ python src/sequential.py
 
 **Результаты:**
 ```bash
-Execution time: 0.0000 seconds
-14.0
-32.0
-50.0
-68.0
-86.0
+Последовательная версия: результат сохранен в Results_sequential.dat
+Размер матрицы: 7x5
 ```
+
+|Results_sequential.dat|
+|------------------------|
+|75.0|
+|72.0|
+|96.0|
+|79.0|
+|101.0|
+|82.0|
+|88.0|
+
 
 #### Задача 2: Параллельная версия с Send/Recv
 **Цель:** Реализовать параллельную версию с использованием операций точка-точка Send и Recv.
