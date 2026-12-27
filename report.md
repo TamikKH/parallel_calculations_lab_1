@@ -417,7 +417,7 @@ Execution time: 0.0010 seconds
 
 **Проверка:**
 ```bash
-python scripts/generate_data.py
+python scripts/addition_vectors.py
 python src/parallel_send_recv.py
 python src/parallel_scatterv.py
 python src/sequential.py
@@ -530,7 +530,7 @@ Execution time: 0.0000 seconds
 
 **Проверка:**
 ```bash
-python scripts/generate_data.py
+python scripts/addition_vectors.py
 python src/parallel_send_recv.py
 python src/parallel_scatterv.py
 python src/sequential.py

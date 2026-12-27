@@ -609,9 +609,9 @@ head -n 10 Results_parallel.dat
 
 ```bash
 # Генерация данных (по умолчанию M=5, N=3)
-python scripts/generate_data.py
+python scripts/addition_vectors.py
 
-# Изменение параметров в скрипте (отредактируйте generate_data.py)
+# Изменение параметров в скрипте (отредактируйте addition_vectors.py)
 ```
 
 ---
